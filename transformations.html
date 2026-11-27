@@ -69,16 +69,22 @@
         <span>Réserve ton appel</span>
         <span class="btn__chip">Appel gratuit de 30 min</span>
       </a>
-      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     </div>
   </header>
-  <nav class="menu" id="menu" aria-label="Menu mobile" hidden>
-    <a href="index.html#bio">Mon parcours</a>
-    <a href="index.html#resultats">Résultats</a>
-    <a href="transformations.html" aria-current="page">Transformations</a>
-    <a href="index.html#offres">Offres</a>
-    <a href="index.html#salle">La salle</a>
-    <a href="index.html#contact">Contact</a>
+  <nav class="menu" id="menu" aria-label="Menu mobile" inert>
+    <div class="menu__links">
+      <a href="index.html#bio" style="--i:0">Mon parcours</a>
+      <a href="index.html#resultats" style="--i:1">Résultats</a>
+      <a href="transformations.html" style="--i:2">Transformations</a>
+      <a href="index.html#offres" style="--i:3">Offres</a>
+      <a href="index.html#salle" style="--i:4">La salle</a>
+      <a href="index.html#contact" style="--i:5">Contact</a>
+    </div>
+    <a class="btn btn--primary btn--lg" href="tel:+33663959355" data-call style="--i:6">
+      <svg class="ico" aria-hidden="true"><use href="index.html#i-phone"/></svg>
+      <span>Réserve ton appel</span>
+    </a>
   </nav>
 
 

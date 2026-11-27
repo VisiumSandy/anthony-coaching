@@ -84,18 +84,23 @@ const CONFIG = {
     });
   });
 
-  // Menu mobile
+  // Menu (burger) : overlay animé, accessible, fermé par lien / Échap / clic hors liens / agrandissement
   const burger = $("#burger"), menu = $("#menu");
+  let menuOpen = false;
   const setMenu = (open) => {
+    menuOpen = open;
     burger.setAttribute("aria-expanded", open);
     burger.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
-    menu.hidden = !open;
+    menu.classList.toggle("is-open", open);
+    menu.inert = !open;
+    document.documentElement.classList.toggle("menu-open", open);
     document.body.classList.toggle("menu-open", open);
   };
-  burger.addEventListener("click", () => setMenu(menu.hidden));
+  burger.addEventListener("click", () => setMenu(!menuOpen));
   menu.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
-  addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { setMenu(false); burger.focus(); } });
+  addEventListener("keydown", e => { if (e.key === "Escape" && menuOpen) { setMenu(false); burger.focus(); } });
   matchMedia("(min-width: 1100px)").addEventListener("change", e => { if (e.matches) setMenu(false); });
+  addEventListener("pageshow", e => { if (e.persisted) setMenu(false); });
 
   // Bouton flottant : visible une fois le CTA du hero passé, caché sur le CTA final
   const fab = $("#fab"), heroCall = $("#heroCall"), contact = $("#contact");

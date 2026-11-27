@@ -69,16 +69,22 @@
         <span>Réserve ton appel</span>
         <span class="btn__chip">Appel gratuit de 30 min</span>
       </a>
-      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
     </div>
   </header>
-  <nav class="menu" id="menu" aria-label="Menu mobile" hidden>
-    <a href="#bio">Mon parcours</a>
-    <a href="#resultats">Résultats</a>
-    <a href="transformations.html">Transformations</a>
-    <a href="#offres">Offres</a>
-    <a href="#salle">La salle</a>
-    <a href="#contact">Contact</a>
+  <nav class="menu" id="menu" aria-label="Menu mobile" inert>
+    <div class="menu__links">
+      <a href="#bio" style="--i:0">Mon parcours</a>
+      <a href="#resultats" style="--i:1">Résultats</a>
+      <a href="transformations.html" style="--i:2">Transformations</a>
+      <a href="#offres" style="--i:3">Offres</a>
+      <a href="#salle" style="--i:4">La salle</a>
+      <a href="#contact" style="--i:5">Contact</a>
+    </div>
+    <a class="btn btn--primary btn--lg" href="tel:+33663959355" data-call style="--i:6">
+      <svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>
+      <span>Réserve ton appel</span>
+    </a>
   </nav>
 
 
