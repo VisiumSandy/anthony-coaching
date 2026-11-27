@@ -577,3 +577,13 @@ body { overflow-x: clip; }
 .pc__step:target .pc__card { border-color: var(--red); }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Mon évolution (galerie de photos) */
+.ev { margin-top: 3rem; padding: 1.4rem 1.2rem 1.6rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: rgba(255,255,255,.03); }
+.ev__title { font: 400 clamp(1.8rem, 5vw, 2.8rem)/1 var(--font-display); text-transform: uppercase; }
+.ev__title::after { content: ""; display: block; width: 64px; height: 4px; margin-top: .6rem; background: var(--red); border-radius: 2px; }
+.ev__sub { margin-top: .8rem; color: var(--muted); font-weight: 600; }
+.ev__grid { margin-top: 1.4rem; display: grid; gap: .7rem; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 760px) { .ev { padding: 2rem; } .ev__grid { grid-template-columns: repeat(3, 1fr); gap: 1rem; } }
+@media (min-width: 1100px) { .ev__grid { grid-template-columns: repeat(4, 1fr); } }
+.ev__ph { margin: 0; }

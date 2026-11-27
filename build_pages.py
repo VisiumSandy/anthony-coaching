@@ -1,6 +1,7 @@
 """Génère transformations.html à partir de la liste PEOPLE ci-dessous (photos dans assets/avant_apres/).
 Usage : python build_pages.py"""
 import html
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -41,6 +42,17 @@ PEOPLE = [
     dict(dir="carl", nom="Carl", resultat="-7 kg", duree="", feature=True,
          texte="Une perte de poids, mais surtout un changement de mindset : Carl a acheté un tapis de course pour s'entraîner chez lui, alors que quelques semaines plus tôt il détestait le sport.",
          vues=[("Avant / après", "avant.png", "apres.png")]),
+    dict(dir="charlie", nom="Charlie", resultat="-2 kg", duree="6 semaines",
+         texte="6 semaines de sèche : -2 kg et un physique plus sec et plus dessiné.",
+         vues=[("Face", "avant_face.png", "apres_face.png"),
+               ("Dos", "avant_dos.png", "apres_dos.png")]),
+    dict(dir="lo", nom="Lo", resultat="-30 kg", duree="2 ans",
+         texte="Une transformation sur le long terme : 30 kg perdus en 2 ans, avec de la régularité et un suivi adapté.",
+         vues=[("Avant / après", "avant.png", "apres.png")]),
+    dict(dir="lucien", nom="Lucien", resultat="-23 kg", duree="9 mois",
+         texte="23 kg perdus en 9 mois : une belle perte de masse grasse et un physique complètement transformé.",
+         vues=[("Profil", "avant_profil.png", "apres_profil.png"),
+               ("Dos", "avant_dos.png", "apres_dos.png")]),
 ]
 
 
@@ -96,8 +108,8 @@ folders = PEOPLE
 
 # ---------------------------------------------------------------
 # PARCOURS D'ANTHONY : fresque chronologique
-# Photos (optionnelles) dans assets/parcours/ : 2019.jpg, 2022.jpg, 2023.jpg, 2024.jpg, 2026.jpg
-# + avant.jpg et apres.jpg (en haut de la page). Une photo absente n'est pas affichée.
+# Photos de la section "Mon évolution" : mets-les toutes dans assets/parcours/ (n'importe quel nom ;
+# celles qui commencent par "avant" passent en premier, celles qui commencent par "apres" en dernier).
 # ---------------------------------------------------------------
 PARCOURS_SRC = ROOT / "assets" / "parcours"
 PARCOURS_OUT = ROOT / "assets" / "parcours-web"
@@ -136,56 +148,57 @@ STEPS = [
 ]
 
 
-def photo(stem):
-    """Cherche assets/parcours/<stem>.(jpg|jpeg|png|webp), le convertit en JPG léger, renvoie le chemin web ou None."""
-    for ext in (".jpg", ".jpeg", ".png", ".webp"):
-        src = PARCOURS_SRC / (stem + ext)
-        if src.exists():
-            PARCOURS_OUT.mkdir(parents=True, exist_ok=True)
-            dst = PARCOURS_OUT / (stem + ".jpg")
-            if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
-                from PIL import Image
-                im = Image.open(src).convert("RGB")
-                im.thumbnail((1000, 1250))
-                im.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
-            return dst.relative_to(ROOT).as_posix()
-    return None
+def web_photo(src):
+    """Convertit une photo de assets/parcours/ en JPG léger (assets/parcours-web/) et renvoie le chemin web."""
+    PARCOURS_OUT.mkdir(parents=True, exist_ok=True)
+    dst = PARCOURS_OUT / (src.stem.replace(" ", "").replace("(", "").replace(")", "") + ".jpg")
+    if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        from PIL import Image
+        im = Image.open(src).convert("RGB")
+        im.thumbnail((1000, 1250))
+        im.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
+    return dst.relative_to(ROOT).as_posix()
 
 
-TIMELINE = [("2019", "1re séance, 52 kg"), ("2022", "Chasseurs alpins"), ("2023", "BPJEPS"), ("2024", "Premiers clients"), ("2026", "Mon studio")]
-
-
-def timeline():
-    li = chr(10).join(f'          <li><a href="#y{y}" aria-label="{y} : {t}"><span class="tl__dot" aria-hidden="true"></span><span class="tl__y">{y}</span><span class="tl__t">{t}</span></a></li>' for y, t in TIMELINE)
-    return f'<nav class="tl" aria-label="Chronologie du parcours" data-reveal><ol>{chr(10)}{li}{chr(10)}        </ol></nav>'
+def evolution():
+    """Section "Mon évolution" : toutes les photos de assets/parcours/. Vide = section absente."""
+    files = [f for f in PARCOURS_SRC.glob("*") if f.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")] if PARCOURS_SRC.exists() else []
+    rank = lambda f: (0 if f.stem.lower().startswith("avant") else 2 if f.stem.lower().startswith("apres") else 1, [int(n) if n.isdigit() else n for n in re.split(r"(\d+)", f.stem.lower().replace(" ", ""))])
+    files.sort(key=rank)
+    if not files:
+        return ""
+    figs = []
+    for i, f in enumerate(files, 1):
+        stem = f.stem.lower()
+        tag = "Avant" if stem.startswith("avant") else "Après" if stem.startswith("apres") else ""
+        cls = " tr__tag--r" if tag == "Après" else ""
+        tg = f'<span class="tr__tag{cls}">{tag}</span>' if tag else ""
+        figs.append(f'<figure class="tr__ph ev__ph"><img src="{web_photo(f)}" loading="lazy" alt="Anthony, photo {i} de son évolution">{tg}</figure>')
+    return f'''<section class="ev" aria-labelledby="ev-title" data-reveal>
+          <h2 class="ev__title" id="ev-title">Mon évolution</h2>
+          <p class="ev__sub">De 52 kg en 2019 à aujourd'hui.</p>
+          <div class="ev__grid">{"".join(figs)}</div>
+        </section>'''
 
 
 def step_html(year, title, paras):
     title = title.removeprefix(year + ". ")
-    p = photo(year)
-    img = f'<figure class="pc__photo"><img src="{p}" loading="lazy" alt="Anthony en {year}"></figure>' if p else ""
-    body = "\n".join(f"              <p>{html.escape(t)}</p>" for t in paras)
+    body = chr(10).join(f"              <p>{html.escape(t)}</p>" for t in paras)
     return f'''          <article class="pc__step" id="y{year}" data-reveal>
             <span class="pc__year" aria-hidden="true">{year}</span>
             <div class="pc__card">
               <h2>{html.escape(title)}</h2>
 {body}
-              {img}
             </div>
           </article>'''
 
 
-def before_after():
-    av, ap = photo("avant"), photo("apres")
-    if not (av and ap):
-        return ""
+TIMELINE = [("2019", "1ère séance de musculation"), ("2022", "Chasseurs alpins"), ("2023", "BPJEPS"), ("2024", "Premiers clients"), ("2026", "Mon studio")]
 
-    def ph(p, tag):
-        cls = " tr__tag--r" if tag == "Après" else ""
-        return (f'<figure class="tr__ph"><img src="{p}" loading="lazy" alt="Anthony {tag.lower()}">'
-                f'<span class="tr__tag{cls}">{tag}</span></figure>')
 
-    return f'<div class="tr__row pc__pair" data-reveal>{ph(av, "Avant")}{ph(ap, "Après")}</div>'
+def timeline():
+    li = chr(10).join(f'          <li><a href="#y{y}" aria-label="{y} : {t}"><span class="tl__dot" aria-hidden="true"></span><span class="tl__y">{y}</span><span class="tl__t">{t}</span></a></li>' for y, t in TIMELINE)
+    return f'<nav class="tl" aria-label="Chronologie du parcours" data-reveal><ol>{chr(10)}{li}{chr(10)}        </ol></nav>'
 
 
 # ---------------------------------------------------------------
@@ -253,7 +266,7 @@ shell("parcours.html", "Mon parcours — Anthony Coaching",
         <h1 class="section__title" data-reveal>Mon parcours</h1>
         <p class="section__sub" data-reveal>{html.escape(INTRO)}</p>
         {timeline()}
-        {before_after()}
+        {evolution()}
         <div class="pc">
 {steps}
         </div>
