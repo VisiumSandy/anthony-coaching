@@ -13,47 +13,54 @@ OUT = ROOT / "assets" / "transfo"       # versions web légères générées (JP
 # Les fichiers sont ceux de assets/avant_apres/<dossier>/
 # ---------------------------------------------------------------
 PEOPLE = [
-    dict(dir="paul", nom="Paul", resultat="-9 kg", duree="3 mois",
+    dict(dir="paul", nom="", resultat="-9 kg", duree="3 mois",
          texte="Perte de masse grasse, augmentation de la force et du cardio.",
          vues=[("Face", "face_apres_paul (2).png", "face_apres_paul (1).png"),
                ("Dos", "dos_avant_paul (1).png", "dos_avant_paul (2).png")]),
-    dict(dir="lola", nom="Lola", resultat="+6 kg propre", duree="quelques mois",
+    dict(dir="lola", nom="", resultat="+6 kg propre", duree="quelques mois",
          texte="Un fessier beaucoup plus galbé et une prise de masse musculaire sur tout le corps.",
          vues=[("Profil", "avant.png", "apres.png")]),
-    dict(dir="teo", nom="Téo", resultat="+4 kg de muscle", duree="3 mois",
-         texte="Militaire, Téo n'arrivait pas à prendre du poids à cause de son métier. Résultat : 4 kg de muscle en 3 mois et une augmentation de la force maximale.",
+    dict(dir="teo", nom="", resultat="+4 kg de muscle", duree="3 mois",
+         texte="Militaire, il n'arrivait pas à prendre du poids à cause de son métier. Résultat : 4 kg de muscle en 3 mois et une augmentation de la force maximale.",
          vues=[("Face", "avant (2).png", "apres (3).png"),
                ("Profil", "avant (1).png", "apres (2).png"),
                ("Dos", "avant (3).png", "apres (1).png")]),
-    dict(dir="lea", nom="Léa", resultat="-10 kg", duree="3 mois",
+    dict(dir="lea", nom="", resultat="-10 kg", duree="3 mois",
          texte="Perte de masse grasse et augmentation de la masse musculaire. Un physique beaucoup plus tonique et plus d'énergie au quotidien.",
          vues=[("Profil", "avant.png", "apres.png")]),
-    dict(dir="clara", nom="Clara", resultat="Moins de gras, plus de muscle", duree="environ 6 mois",
+    dict(dir="clara", nom="", resultat="Moins de gras, plus de muscle", duree="environ 6 mois",
          texte="En quelques mois, nous avons perdu du gras pour faire place à plus de muscle. Un résultat physique remarquable, et un semi-marathon terminé : on peut allier la force, l'endurance et un beau physique.",
          vues=[("Face", "avant (2).png", "apres (1).png"),
                ("Profil", "avant (3).png", "apres (2).png"),
                ("Dos", "avant (1).png", "apres (3).png")]),
-    dict(dir="nilson", nom="Nilson", resultat="+5 kg sec", duree="3 mois",
+    dict(dir="nilson", nom="", resultat="+5 kg sec", duree="3 mois",
          texte="Une énorme transformation en 3 mois pour quelqu'un qui n'arrivait pas à prendre 500 g avant le suivi. Une grosse amélioration de son hygiène de vie, plus de confiance en soi, et la musculation est devenue sa nouvelle passion.",
          vues=[("Face", "avant.png", "apres.png")]),
-    dict(dir="amad", nom="Amad", resultat="+18 kg", duree="",
+    dict(dir="amad", nom="", resultat="+18 kg", duree="",
          texte="Un travail de fond qui a pris du temps, mais le résultat est au rendez-vous. Un client qui a toujours rêvé d'être très massif et musclé à la fois.",
          vues=[("Avant / après", "avant.png", "apres.png")]),
-    dict(dir="carl", nom="Carl", resultat="-7 kg", duree="", feature=True,
-         texte="Une perte de poids, mais surtout un changement de mindset : Carl a acheté un tapis de course pour s'entraîner chez lui, alors que quelques semaines plus tôt il détestait le sport.",
+    dict(dir="carl", nom="", resultat="-7 kg", duree="", feature=True,
+         texte="Une perte de poids, mais surtout un changement de mindset : il a acheté un tapis de course pour s'entraîner chez lui, alors que quelques semaines plus tôt il détestait le sport.",
          vues=[("Avant / après", "avant.png", "apres.png")]),
-    dict(dir="charlie", nom="Charlie", resultat="-2 kg", duree="6 semaines",
+    dict(dir="charlie", nom="", resultat="-2 kg", duree="6 semaines",
          texte="6 semaines de sèche : -2 kg et un physique plus sec et plus dessiné.",
          vues=[("Face", "avant_face.png", "apres_face.png"),
                ("Dos", "avant_dos.png", "apres_dos.png")]),
-    dict(dir="lo", nom="Lo", resultat="-30 kg", duree="2 ans",
+    dict(dir="lo", nom="", resultat="-30 kg", duree="2 ans",
          texte="Une transformation sur le long terme : 30 kg perdus en 2 ans, avec de la régularité et un suivi adapté.",
          vues=[("Avant / après", "avant.png", "apres.png")]),
-    dict(dir="lucien", nom="Lucien", resultat="-23 kg", duree="9 mois",
+    dict(dir="lucien", nom="", resultat="-23 kg", duree="9 mois",
          texte="23 kg perdus en 9 mois : une belle perte de masse grasse et un physique complètement transformé.",
          vues=[("Profil", "avant_profil.png", "apres_profil.png"),
                ("Dos", "avant_dos.png", "apres_dos.png")]),
 ]
+
+
+SLUGS = {d: f"t{i+1:02d}" for i, d in enumerate(['paul', 'lola', 'teo', 'lea', 'clara', 'nilson', 'amad', 'carl', 'charlie', 'lo', 'lucien'])}
+
+
+def slug_of(person):
+    return SLUGS[person["dir"]]
 
 
 def web(person, name):
@@ -62,7 +69,7 @@ def web(person, name):
     if not src.exists():
         return None
     OUT.mkdir(parents=True, exist_ok=True)
-    stem = f'{person["dir"]}-{Path(name).stem}'.replace(" ", "").replace("(", "").replace(")", "")
+    stem = f'{slug_of(person)}-{Path(name).stem}'.replace(" ", "").replace("(", "").replace(")", "").replace("_paul", "")
     dst = OUT / (stem + ".jpg")
     if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
         from PIL import Image
@@ -87,8 +94,8 @@ def card(person):
         rows.append(f'''            <div class="tr__pair">
               {view}
               <div class="tr__row">
-                {ph(web(person, av), "Avant", f"{person['nom']} avant ({label.lower()})")}
-                {ph(web(person, ap), "Après", f"{person['nom']} après ({label.lower()})")}
+                {ph(web(person, av), "Avant", f"Client avant ({label.lower()})")}
+                {ph(web(person, ap), "Après", f"Client après ({label.lower()})")}
               </div>
             </div>''')
     meta = html.escape(person["duree"])
@@ -96,7 +103,7 @@ def card(person):
     return f'''          <article class="{cls}" data-reveal>
             <div class="tr__head">
               <p class="tr__res">{html.escape(person["resultat"])}</p>
-              <p class="tr__meta"><strong>{nom}</strong>{" · " + meta if meta else ""}</p>
+              {f'<p class="tr__meta">{meta}</p>' if meta else ""}
             </div>
 {chr(10).join(rows)}
             <p class="tr__desc">{html.escape(person["texte"])}</p>
